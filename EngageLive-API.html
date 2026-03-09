@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EngageLive API Documentation</title>
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #3b82f6;
+      --accent-light: #eff6ff;
+      --border: #e2e8f0;
+      --bg: #ffffff;
+      --bg-alt: #f8fafc;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --code-bg: #f1f5f9;
+      --sidebar-w: 280px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      background: var(--primary);
+      color: #fff;
+      overflow-y: auto;
+      padding: 24px 0;
+      z-index: 100;
+    }
+
+    .sidebar-title {
+      font-size: 18px;
+      font-weight: 700;
+      padding: 0 20px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 12px;
+    }
+
+    .sidebar-title span {
+      color: var(--accent);
+    }
+
+    .sidebar nav a {
+      display: block;
+      padding: 8px 20px;
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 13px;
+      transition: all 0.15s;
+    }
+
+    .sidebar nav a:hover,
+    .sidebar nav a.active {
+      color: #fff;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .sidebar nav .section-label {
+      display: block;
+      padding: 16px 20px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #475569;
+    }
+
+    /* Main Content */
+    .main {
+      margin-left: var(--sidebar-w);
+      max-width: 960px;
+      padding: 40px 48px 80px;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 16px;
+      margin-bottom: 32px;
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 48px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+    }
+
+    p { margin-bottom: 12px; }
+
+    /* Endpoint Card */
+    .endpoint {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin: 24px 0 32px;
+      overflow: hidden;
+    }
+
+    .endpoint-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      background: var(--bg-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .method {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+
+    .method-get {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .method-post {
+      background: #eff6ff;
+      color: #2563eb;
+    }
+
+    .method-put {
+      background: #fef9c3;
+      color: #a16207;
+    }
+
+    .method-delete {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .endpoint-route {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .endpoint-route .param {
+      color: var(--accent);
+    }
+
+    .endpoint-body {
+      padding: 20px;
+    }
+
+    .endpoint-desc {
+      margin-bottom: 16px;
+      color: var(--text-muted);
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin: 8px 0 20px;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--bg-alt);
+      border-bottom: 2px solid var(--border);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td:first-child {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 13px;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    td:nth-child(2) {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .label {
+      font-weight: 600;
+      font-size: 13px;
+      margin: 16px 0 4px;
+      color: var(--text);
+    }
+
+    .nested-label {
+      font-weight: 600;
+      font-size: 13px;
+      margin: 16px 0 4px;
+      color: var(--accent);
+    }
+
+    /* Code blocks */
+    code {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 13px;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    pre {
+      background: var(--primary);
+      color: #e2e8f0;
+      padding: 16px 20px;
+      border-radius: 8px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      overflow-x: auto;
+      margin: 12px 0 20px;
+    }
+
+    pre .key { color: #7dd3fc; }
+    pre .val-num { color: #86efac; }
+    pre .val-str { color: #fde68a; }
+    pre .bracket { color: #94a3b8; }
+
+    /* Info box */
+    .info-box {
+      background: var(--accent-light);
+      border-left: 4px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 0 6px 6px 0;
+      margin: 12px 0 20px;
+      font-size: 14px;
+      color: #1e40af;
+    }
+
+    /* Architecture section */
+    .arch-flow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 16px 0 24px;
+    }
+
+    .arch-step {
+      padding: 8px 16px;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .arch-arrow {
+      color: var(--text-muted);
+      font-size: 18px;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 24px 20px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-title"><span>Engage</span>Live API</div>
+    <nav>
+      <span class="section-label">Overview</span>
+      <a href="#overview">Introduction</a>
+      <a href="#response-format">Response Format</a>
+      <span class="section-label">Endpoints</span>
+      <a href="#performance-highlights">1. Performance Highlights</a>
+      <a href="#tenant-ranking">2. Tenant Ranking</a>
+      <a href="#monthly-performance">3. Monthly Performance</a>
+      <a href="#energy-breakdown">4. Energy Breakdown</a>
+      <a href="#emissions-breakdown">5. Emissions Breakdown</a>
+      <a href="#core-hours">6. Core Hours</a>
+      <a href="#after-hours">7. After Hours</a>
+      <a href="#consumption-history">8. Consumption History</a>
+      <a href="#emission-trend">9. Emission Trend</a>
+      <a href="#waste-recycling">10. Waste &amp; Recycling</a>
+      <a href="#workstations">11. Workstations</a>
+      <a href="#energy-performance">12. Energy Performance</a>
+      <a href="#consumption-charts">13. Consumption Charts</a>
+      <a href="#waste-chart">14. Waste &amp; Recycling Chart</a>
+      <a href="#comparison-chart">15. Comparison Chart (Drill-Down)</a>
+      <a href="#nabers-rating-chart">16. NABERS Rating Chart</a>
+      <a href="#ghg-emission-chart">17. GHG Emission Chart</a>
+      <a href="#monthly-comparison-chart">18. Monthly Comparison Chart</a>
+      <a href="#core-hours-distribution">19. Core Hours Distribution</a>
+      <a href="#core-hours-rolling">20. Core Hours Rolling</a>
+      <a href="#after-hours-distribution">21. After Hours Distribution</a>
+      <a href="#after-hours-rolling">22. After Hours Rolling</a>
+      <a href="#electricity-comparison">23. Electricity Comparison</a>
+      <a href="#annual-consumption">24. Annual Consumption Distribution</a>
+      <span class="section-label">Admin CRUD</span>
+      <a href="#crud-after-hours-list">List After Hours</a>
+      <a href="#crud-after-hours-create">Create After Hours</a>
+      <a href="#crud-after-hours-update">Update After Hours</a>
+      <a href="#crud-after-hours-delete">Delete After Hours</a>
+      <span class="section-label">Reference</span>
+      <a href="#after-hours-dto">TenantAfterHoursDto</a>
+      <a href="#data-period-type">DataPeriodType Enum</a>
+      <a href="#architecture">Architecture</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main">
+
+    <!-- Overview -->
+    <section id="overview">
+      <h1>EngageLive API Documentation</h1>
+      <p class="subtitle">Tenant-level sustainability and performance analytics endpoints</p>
+
+      <p>All EngageLive endpoints are <strong>read-only (GET)</strong> and follow a tenant-scoped pattern:</p>
+      <pre>/buildings/<span class="val-str">{buildingId}</span>/tenants/<span class="val-str">{tenantId}</span>/engage/...</pre>
+
+      <p><strong>Authorization:</strong> Function-level (Azure Function key required via <code>x-functions-key</code> header or <code>code</code> query parameter).</p>
+    </section>
+
+    <!-- Response Format -->
+    <section id="response-format">
+      <h2>Response Format</h2>
+      <p>All responses use the standard <code>ApiResponse&lt;T&gt;</code> envelope:</p>
+      <pre><span class="bracket">{</span>
+  <span class="key">"statusCode"</span>: <span class="val-num">200</span>,
+  <span class="key">"message"</span>: <span class="val-str">"OK"</span>,
+  <span class="key">"type"</span>: <span class="val-str">"..."</span>,
+  <span class="key">"data"</span>: <span class="bracket">{ ... }</span>,
+  <span class="key">"errors"</span>: <span class="bracket">[]</span>
+<span class="bracket">}</span></pre>
+    </section>
+
+    <!-- 1. Performance Highlights -->
+    <section id="performance-highlights">
+      <h2>1. Performance Highlights</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/performance-highlights</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns headline KPIs for a tenant: NABERS rating, energy/water/emissions totals, and year-over-year change percentages.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Response &mdash; <code>TenantPerformanceHighlightsDto</code></div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>tenantName</td><td>string</td><td>Tenant name</td></tr>
+              <tr><td>buildingName</td><td>string</td><td>Building name</td></tr>
+              <tr><td>nabersEnergyRating</td><td>decimal</td><td>Current NABERS energy rating</td></tr>
+              <tr><td>nabersEnergyRatingTarget</td><td>decimal</td><td>Target NABERS energy rating</td></tr>
+              <tr><td>annualElectricityConsumption</td><td>decimal</td><td>Annual electricity consumption</td></tr>
+              <tr><td>annualElectricityConsumptionChangePercentage</td><td>decimal</td><td>YoY change %</td></tr>
+              <tr><td>annualGasConsumption</td><td>decimal</td><td>Annual gas consumption</td></tr>
+              <tr><td>annualGasConsumptionChangePercentage</td><td>decimal</td><td>YoY change %</td></tr>
+              <tr><td>annualDieselConsumption</td><td>decimal</td><td>Annual diesel consumption</td></tr>
+              <tr><td>annualDieselConsumptionChangePercentage</td><td>decimal</td><td>YoY change %</td></tr>
+              <tr><td>annualTotalEnergyConsumption</td><td>decimal</td><td>Annual total energy</td></tr>
+              <tr><td>annualTotalEnergyConsumptionChangePercentage</td><td>decimal</td><td>YoY change %</td></tr>
+              <tr><td>waterKL</td><td>decimal</td><td>Water consumption (kL)</td></tr>
+              <tr><td>waterKLChangePercentage</td><td>decimal</td><td>YoY change %</td></tr>
+              <tr><td>totalEmission</td><td>decimal</td><td>Total emissions</td></tr>
+              <tr><td>totalEmissionChangePercentage</td><td>decimal</td><td>YoY change %</td></tr>
+              <tr><td>considerEnergyForEmissionCalculation</td><td>bool</td><td>Include energy in emission calc</td></tr>
+              <tr><td>considerWaterForEmissionCalculation</td><td>bool</td><td>Include water in emission calc</td></tr>
+              <tr><td>considerWasteForEmissionCalculation</td><td>bool</td><td>Include waste in emission calc</td></tr>
+              <tr><td>considerRefrigerantForEmissionCalculation</td><td>bool</td><td>Include refrigerant in emission calc</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Tenant Ranking -->
+    <section id="tenant-ranking">
+      <h2>2. Tenant Ranking</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/tenant-ranking</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns how the selected tenant ranks against other tenants in the building.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Response &mdash; <code>TenantRankingResponseDto</code></div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>bestPerformers</td><td>TenantRankingDto[]</td><td>Best performing tenants</td></tr>
+              <tr><td>averagePerformers</td><td>TenantRankingDto[]</td><td>Average performing tenants</td></tr>
+              <tr><td>worstPerformers</td><td>TenantRankingDto[]</td><td>Worst performing tenants</td></tr>
+            </tbody>
+          </table>
+
+          <div class="nested-label">TenantRankingDto</div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>tenantName</td><td>string</td><td>Tenant name</td></tr>
+              <tr><td>value</td><td>decimal</td><td>Consumption/metric value</td></tr>
+              <tr><td>unit</td><td>string</td><td>Unit of measurement</td></tr>
+              <tr><td>rank</td><td>int</td><td>Rank position</td></tr>
+              <tr><td>isSelectedTenant</td><td>bool</td><td>Whether this is the queried tenant</td></tr>
+              <tr><td>score</td><td>decimal</td><td>Normalised performance score (0&ndash;100, higher = better)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Monthly Performance -->
+    <section id="monthly-performance">
+      <h2>3. Monthly Performance</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/monthly/<span class="param">{chartCode}</span>/<span class="param">{meterType}</span></span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns month-by-month current vs previous year comparison for a specific chart/meter combination.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+              <tr><td>chartCode</td><td>string</td><td>Chart identifier code</td></tr>
+              <tr><td>meterType</td><td>string</td><td>Meter type identifier</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Response &mdash; <code>TenantMonthlyPerformanceDto</code></div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>chartTitle</td><td>string</td><td>Chart display title</td></tr>
+              <tr><td>unit</td><td>string</td><td>Unit of measurement</td></tr>
+              <tr><td>variance</td><td>decimal</td><td>Total variance value</td></tr>
+              <tr><td>variancePercentage</td><td>decimal</td><td>Total variance percentage</td></tr>
+              <tr><td>data</td><td>ComparisonDataPointDto[]</td><td>Monthly data points</td></tr>
+            </tbody>
+          </table>
+
+          <div class="nested-label">ComparisonDataPointDto</div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>month</td><td>string</td><td>Month label</td></tr>
+              <tr><td>previousYear</td><td>decimal</td><td>Previous year value</td></tr>
+              <tr><td>currentYear</td><td>decimal</td><td>Current year value</td></tr>
+              <tr><td>variancePercentage</td><td>decimal</td><td>Month variance %</td></tr>
+              <tr><td>isEstimated</td><td>bool</td><td>Whether the data is estimated</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Energy Breakdown -->
+    <section id="energy-breakdown">
+      <h2>4. Energy Breakdown</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/energy-breakdown</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns energy consumption broken down by source type (electricity, gas, diesel, etc.).</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Response &mdash; <code>TenantEnergyBreakdownDto</code></div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>total</td><td>decimal</td><td>Total energy consumption</td></tr>
+              <tr><td>unit</td><td>string</td><td>Unit of measurement</td></tr>
+              <tr><td>items</td><td>BreakdownItemDto[]</td><td>Breakdown by energy source</td></tr>
+            </tbody>
+          </table>
+
+          <div class="nested-label">BreakdownItemDto</div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>label</td><td>string</td><td>Source label (e.g. "Electricity")</td></tr>
+              <tr><td>value</td><td>decimal</td><td>Consumption value</td></tr>
+              <tr><td>percentage</td><td>decimal</td><td>Percentage of total</td></tr>
+              <tr><td>color</td><td>string</td><td>Chart color code</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Emissions Breakdown -->
+    <section id="emissions-breakdown">
+      <h2>5. Emissions Breakdown</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/emissions-breakdown</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns GHG emissions broken down by scope/source. Uses the same <code>BreakdownItemDto</code> as Energy Breakdown.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Response &mdash; <code>TenantEmissionsBreakdownDto</code></div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>total</td><td>decimal</td><td>Total emissions</td></tr>
+              <tr><td>unit</td><td>string</td><td>Unit of measurement</td></tr>
+              <tr><td>items</td><td>BreakdownItemDto[]</td><td>Breakdown by emission source</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Core Hours -->
+    <section id="core-hours">
+      <h2>6. Core Hours</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/core-hours</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns core operating hours comparison data (monthly and yearly).</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Response &mdash; <code>TenantCoreAfterHoursDto</code></div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>monthlyComparison</td><td>MonthlyComparisonDto</td><td>Current vs previous month</td></tr>
+              <tr><td>yearlyComparison</td><td>YearlyComparisonDto</td><td>Current vs previous year with monthly chart</td></tr>
+            </tbody>
+          </table>
+
+          <div class="nested-label">MonthlyComparisonDto</div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>currentMonthLabel</td><td>string</td><td>Current month label</td></tr>
+              <tr><td>currentValue</td><td>decimal</td><td>Current month value</td></tr>
+              <tr><td>currentUnit</td><td>string</td><td>Unit</td></tr>
+              <tr><td>previousMonthLabel</td><td>string</td><td>Previous month label</td></tr>
+              <tr><td>previousValue</td><td>decimal</td><td>Previous month value</td></tr>
+              <tr><td>previousUnit</td><td>string</td><td>Unit</td></tr>
+              <tr><td>variation</td><td>decimal</td><td>Absolute variation</td></tr>
+              <tr><td>variationPercentage</td><td>decimal</td><td>Variation %</td></tr>
+              <tr><td>variationUnit</td><td>string</td><td>Unit</td></tr>
+            </tbody>
+          </table>
+
+          <div class="nested-label">YearlyComparisonDto</div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>currentPeriodLabel</td><td>string</td><td>Current year/period label</td></tr>
+              <tr><td>currentValue</td><td>decimal</td><td>Current period value</td></tr>
+              <tr><td>currentUnit</td><td>string</td><td>Unit</td></tr>
+              <tr><td>previousPeriodLabel</td><td>string</td><td>Previous year/period label</td></tr>
+              <tr><td>previousValue</td><td>decimal</td><td>Previous period value</td></tr>
+              <tr><td>previousUnit</td><td>string</td><td>Unit</td></tr>
+              <tr><td>annualVariance</td><td>decimal</td><td>Annual variance</td></tr>
+              <tr><td>annualVariancePercentage</td><td>decimal</td><td>Annual variance %</td></tr>
+              <tr><td>varianceUnit</td><td>string</td><td>Unit</td></tr>
+              <tr><td>monthlyData</td><td>MonthlyChartDataPointDto[]</td><td>Monthly breakdown</td></tr>
+            </tbody>
+          </table>
+
+          <div class="nested-label">MonthlyChartDataPointDto</div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>monthLabel</td><td>string</td><td>Month label</td></tr>
+              <tr><td>month</td><td>int</td><td>Month number</td></tr>
+              <tr><td>currentValue</td><td>decimal</td><td>Current year value</td></tr>
+              <tr><td>previousValue</td><td>decimal</td><td>Previous year value</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. After Hours -->
+    <section id="after-hours">
+      <h2>7. After Hours</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/after-hours</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns after-hours usage comparison data (monthly and yearly). Same response shape as Core Hours.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+            </tbody>
+          </table>
+
+          <div class="info-box">Response uses the same <code>TenantCoreAfterHoursDto</code> structure as Core Hours above.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Consumption History -->
+    <section id="consumption-history">
+      <h2>8. Consumption History</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/consumption/<span class="param">{chartCode}</span>/<span class="param">{dataPeriod}</span></span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns historical consumption trend data for a specific chart over a given time period.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+              <tr><td>chartCode</td><td>string</td><td>Chart identifier code</td></tr>
+              <tr><td>dataPeriod</td><td>string</td><td>Time period &mdash; see <a href="#data-period-type">DataPeriodType</a></td></tr>
+            </tbody>
+          </table>
+
+          <div class="info-box">If an invalid <code>dataPeriod</code> is provided, it defaults to <code>Y</code> (1 year).</div>
+
+          <div class="label">Response &mdash; <code>TenantConsumptionTrendDto</code></div>
+          <p>The response contains two parallel series: <code>consumption</code> (absolute values) and <code>intensity</code> (values per m&sup2;).</p>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>consumption</td><td>ConsumptionSeriesDto</td><td>Absolute consumption series</td></tr>
+              <tr><td>intensity</td><td>ConsumptionSeriesDto</td><td>Intensity series (consumption / NLA)</td></tr>
+            </tbody>
+          </table>
+
+          <div class="nested-label">ConsumptionSeriesDto</div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>chartData</td><td>ConsumptionDataPointDto[]</td><td>Monthly data points</td></tr>
+              <tr><td>unit</td><td>string</td><td>Unit of measurement (e.g. <code>kWh</code>, <code>MJ</code>, <code>kL</code>)</td></tr>
+              <tr><td>minValue</td><td>decimal</td><td>Minimum value in the series</td></tr>
+              <tr><td>maxValue</td><td>decimal</td><td>Maximum value in the series</td></tr>
+              <tr><td>averageValue</td><td>decimal</td><td>Average value across the series</td></tr>
+            </tbody>
+          </table>
+
+          <div class="nested-label">ConsumptionDataPointDto</div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>label</td><td>string</td><td>Month label (e.g. <code>Jan 2025</code>)</td></tr>
+              <tr><td>value</td><td>decimal</td><td>Consumption value</td></tr>
+              <tr><td>trendLineValue</td><td>decimal</td><td>Linear regression trend line value</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Chart Codes</div>
+          <table>
+            <thead><tr><th>Code</th><th>Description</th><th>Consumption Unit</th><th>Intensity Unit</th></tr></thead>
+            <tbody>
+              <tr><td>TELC</td><td>Tenant Electricity Consumption</td><td>kWh</td><td>kWh/m&sup2;</td></tr>
+              <tr><td>TGC</td><td>Tenant Gas Consumption</td><td>MJ</td><td>MJ/m&sup2;</td></tr>
+              <tr><td>TWC</td><td>Tenant Water Consumption</td><td>kL</td><td>kL/m&sup2;</td></tr>
+              <tr><td>TET</td><td>Tenant Emissions Total</td><td>tCO&#x2082;e</td><td>tCO&#x2082;e/m&sup2;</td></tr>
+              <tr><td>BBEC</td><td>Base Building Electricity Consumption</td><td>kWh</td><td>kWh/m&sup2;</td></tr>
+              <tr><td>TEI</td><td>Tenant Emissions Intensity (already intensity &mdash; <code>intensity</code> series is null)</td><td>tCO&#x2082;e/m&sup2;</td><td>&mdash;</td></tr>
+              <tr><td>BBEI</td><td>Base Building Electricity Intensity (already intensity &mdash; <code>intensity</code> series is null)</td><td>kWh/m&sup2;</td><td>&mdash;</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Emission Trend -->
+    <section id="emission-trend">
+      <h2>9. Emission Trend</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/emission-trend/<span class="param">{dataPeriod}</span></span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns monthly GHG emission total and emission intensity trend for a tenant.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+              <tr><td>dataPeriod</td><td>string</td><td>Time period &mdash; see <a href="#data-period-type">DataPeriodType</a></td></tr>
+            </tbody>
+          </table>
+
+          <div class="info-box">If an invalid <code>dataPeriod</code> is provided, it defaults to <code>Y</code> (1 year).</div>
+
+          <div class="label">Response &mdash; <code>TenantConsumptionTrendDto</code></div>
+          <p>Uses the same <code>TenantConsumptionTrendDto</code> structure as Consumption History.</p>
+          <table>
+            <thead><tr><th>Series</th><th>Unit</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>consumption</td><td>tCO&#x2082;e</td><td>Monthly GHG emission totals</td></tr>
+              <tr><td>intensity</td><td>tCO&#x2082;e/m&sup2;</td><td>Monthly GHG emissions per m&sup2; of NLA</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Waste & Recycling -->
+    <section id="waste-recycling">
+      <h2>10. Waste &amp; Recycling</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/waste-recycling/<span class="param">{dataPeriod}</span></span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns waste and recycling data over a given time period.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+              <tr><td>dataPeriod</td><td>string</td><td>Time period &mdash; see <a href="#data-period-type">DataPeriodType</a></td></tr>
+            </tbody>
+          </table>
+
+          <div class="info-box">If an invalid <code>dataPeriod</code> is provided, it defaults to <code>Y</code> (1 year).</div>
+
+          <div class="label">Response &mdash; <code>TenantWasteRecyclingDto</code></div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>unit</td><td>string</td><td>Unit of measurement</td></tr>
+              <tr><td>data</td><td>WasteRecyclingDataPointDto[]</td><td>Waste data points</td></tr>
+            </tbody>
+          </table>
+
+          <div class="nested-label">WasteRecyclingDataPointDto</div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>label</td><td>string</td><td>Period label</td></tr>
+              <tr><td>recycled</td><td>decimal</td><td>Recycled amount</td></tr>
+              <tr><td>totalWaste</td><td>decimal</td><td>Total waste amount</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. Workstations -->
+    <section id="workstations">
+      <h2>11. Workstations</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/workstations</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns estimated workstation count based on tenant NLA (Net Lettable Area).</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Response &mdash; <code>WorkStationsDto</code></div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>nla</td><td>decimal</td><td>Net Lettable Area</td></tr>
+              <tr><td>workStationsPerSqm</td><td>decimal</td><td>Workstations per sqm (default 15)</td></tr>
+              <tr><td>estimatedWorkStations</td><td>int</td><td>Estimated total workstations</td></tr>
+              <tr><td>unit</td><td>string</td><td>Area unit (default "m&sup2;")</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. Energy Performance -->
+    <section id="energy-performance">
+      <h2>12. Energy Performance</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/energy-performance</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns monthly and rolling 12-month electricity consumption and intensity comparison for a tenant.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Response &mdash; <code>TenantEnergyPerformanceDto</code></div>
+          <p>Top-level fields:</p>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>monthlyPerformance</td><td>EnergyPerformancePeriodDto</td><td>Last month vs same month previous year</td></tr>
+              <tr><td>yearlyPerformance</td><td>EnergyYearlyPeriodDto</td><td>Rolling 12-month comparison</td></tr>
+            </tbody>
+          </table>
+
+          <p>Both <code>monthlyPerformance</code> and <code>yearlyPerformance</code> contain:</p>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>tenantConsumption</td><td>EnergyMonthlyComparisonDto / EnergyAnnualComparisonDto</td><td>Electricity consumption (kWh)</td></tr>
+              <tr><td>tenantIntensity</td><td>EnergyMonthlyComparisonDto / EnergyAnnualComparisonDto</td><td>Electricity intensity (kWh/m&sup2; occupied)</td></tr>
+            </tbody>
+          </table>
+
+          <div class="nested-label">EnergyMonthlyComparisonDto (inside <code>monthlyPerformance</code>)</div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>currentMonthLabel</td><td>string</td><td>e.g. <code>January 2026</code></td></tr>
+              <tr><td>currentValue</td><td>decimal</td><td>Current month value</td></tr>
+              <tr><td>currentUnit</td><td>string</td><td><code>kWh</code> or <code>kWh/m&sup2; (occupied)</code></td></tr>
+              <tr><td>previousMonthLabel</td><td>string</td><td>Same month previous year label</td></tr>
+              <tr><td>previousValue</td><td>decimal</td><td>Previous year same-month value</td></tr>
+              <tr><td>previousUnit</td><td>string</td><td>Unit</td></tr>
+              <tr><td>variance</td><td>decimal</td><td>Absolute difference</td></tr>
+              <tr><td>variancePercentage</td><td>decimal</td><td>Percentage change</td></tr>
+              <tr><td>varianceUnit</td><td>string</td><td>Unit</td></tr>
+              <tr><td>isEstimated</td><td>bool</td><td>Whether data is estimated</td></tr>
+            </tbody>
+          </table>
+
+          <div class="nested-label">EnergyAnnualComparisonDto (inside <code>yearlyPerformance</code>)</div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>currentPeriodLabel</td><td>string</td><td>e.g. <code>Feb 2025 - Jan 2026</code></td></tr>
+              <tr><td>currentAverageValue</td><td>decimal</td><td>Rolling 12-month total for current period</td></tr>
+              <tr><td>currentUnit</td><td>string</td><td>Unit</td></tr>
+              <tr><td>previousPeriodLabel</td><td>string</td><td>e.g. <code>Feb 2024 - Jan 2025</code></td></tr>
+              <tr><td>previousAverageValue</td><td>decimal</td><td>Rolling 12-month total for previous period</td></tr>
+              <tr><td>previousUnit</td><td>string</td><td>Unit</td></tr>
+              <tr><td>annualVariance</td><td>decimal</td><td>Absolute difference</td></tr>
+              <tr><td>annualVariancePercentage</td><td>decimal</td><td>Percentage change</td></tr>
+              <tr><td>varianceUnit</td><td>string</td><td>Unit</td></tr>
+              <tr><td>monthlyData</td><td>EnergyMonthlyDataPointDto[]</td><td>12 rolling monthly data points</td></tr>
+            </tbody>
+          </table>
+
+          <div class="nested-label">EnergyMonthlyDataPointDto</div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>monthLabel</td><td>string</td><td>Short month label (e.g. <code>Feb</code>)</td></tr>
+              <tr><td>month</td><td>int</td><td>Month number (1&ndash;12)</td></tr>
+              <tr><td>previousValue</td><td>decimal</td><td>Rolling 12-month total for previous period at this month</td></tr>
+              <tr><td>currentValue</td><td>decimal</td><td>Rolling 12-month total for current period at this month</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. Consumption Charts -->
+    <section id="consumption-charts">
+      <h2>13. Consumption Charts</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/consumption-chart/<span class="param">{chartCode}</span>/<span class="param">{dataPeriod}</span></span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns monthly consumption data for a specific utility type. Used for the Consumption History line charts.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+              <tr><td>chartCode</td><td>string</td><td><code>TEC</code> (electricity), <code>TGC</code> (gas), or <code>TWC</code> (water)</td></tr>
+              <tr><td>dataPeriod</td><td>string</td><td>Time period &mdash; see <a href="#data-period-type">DataPeriodType</a>. Defaults to <code>Y</code></td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Chart Codes</div>
+          <table>
+            <thead><tr><th>Code</th><th>Metric</th><th>Unit</th></tr></thead>
+            <tbody>
+              <tr><td>TEC</td><td>Tenancy Electricity Consumption</td><td>kWh</td></tr>
+              <tr><td>TGC</td><td>Tenancy Gas Consumption</td><td>MJ</td></tr>
+              <tr><td>TWC</td><td>Tenancy Water Consumption</td><td>kL</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Response &mdash; <code>TenantConsumptionChartDto</code></div>
+          <p>Chart metadata is fetched from <code>DV.LineChart</code> by chart code.</p>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td>int</td><td>Chart ID</td></tr>
+              <tr><td>code</td><td>string</td><td>Chart code</td></tr>
+              <tr><td>icon</td><td>string</td><td>Icon identifier</td></tr>
+              <tr><td>title</td><td>string</td><td>Chart title</td></tr>
+              <tr><td>toolTip</td><td>string?</td><td>Tooltip text</td></tr>
+              <tr><td>chartType</td><td>int</td><td>Chart type (1 = Line)</td></tr>
+              <tr><td>colors</td><td>string</td><td>Chart color(s)</td></tr>
+              <tr><td>xUnit</td><td>string</td><td>X-axis unit</td></tr>
+              <tr><td>yUnit</td><td>string</td><td>Y-axis unit</td></tr>
+              <tr><td>chartData</td><td>ConsumptionChartDataWrapperDto</td><td>Chart data wrapper</td></tr>
+            </tbody>
+          </table>
+
+          <div class="nested-label">ConsumptionChartDataWrapperDto</div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>variance</td><td>decimal</td><td>Variance (currently 0)</td></tr>
+              <tr><td>difference</td><td>decimal</td><td>Difference (currently 0)</td></tr>
+              <tr><td>data</td><td>ConsumptionChartDataPointDto[]</td><td>Monthly data points</td></tr>
+            </tbody>
+          </table>
+
+          <div class="nested-label">ConsumptionChartDataPointDto</div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>label</td><td>string</td><td>Month label (e.g. <code>Jan 2025</code>)</td></tr>
+              <tr><td>value</td><td>decimal</td><td>Consumption value</td></tr>
+              <tr><td>isEstimated</td><td>bool</td><td>Whether the value is estimated</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14. Waste & Recycling Chart -->
+    <section id="waste-chart">
+      <h2>14. Waste &amp; Recycling Chart</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/waste-chart/<span class="param">{dataPeriod}</span></span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns monthly waste and recycling data for the stacked area chart. Differs from the existing Waste &amp; Recycling endpoint in structure: <code>data</code> is at the top level and fields use <code>waste</code> / <code>recycling</code> naming.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+              <tr><td>dataPeriod</td><td>string</td><td>Time period &mdash; see <a href="#data-period-type">DataPeriodType</a>. Defaults to <code>Y</code></td></tr>
+            </tbody>
+          </table>
+
+          <div class="info-box">If an invalid <code>dataPeriod</code> is provided, it defaults to <code>Y</code> (1 year).</div>
+
+          <div class="label">Response &mdash; <code>TenantWasteChartDto</code></div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>data</td><td>WasteChartDataPointDto[]</td><td>Monthly waste/recycling data points</td></tr>
+              <tr><td>id</td><td>int</td><td>Chart ID</td></tr>
+              <tr><td>code</td><td>string</td><td>Chart code</td></tr>
+              <tr><td>icon</td><td>string</td><td>Icon identifier</td></tr>
+              <tr><td>title</td><td>string</td><td>Chart title</td></tr>
+              <tr><td>toolTip</td><td>string?</td><td>Tooltip text</td></tr>
+              <tr><td>chartType</td><td>int</td><td>Chart type</td></tr>
+              <tr><td>colors</td><td>string</td><td>Chart color(s)</td></tr>
+              <tr><td>xUnit</td><td>string</td><td>X-axis unit</td></tr>
+              <tr><td>yUnit</td><td>string</td><td>Y-axis unit</td></tr>
+            </tbody>
+          </table>
+
+          <div class="nested-label">WasteChartDataPointDto</div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>label</td><td>string</td><td>Month label (e.g. <code>Jan 2025</code>)</td></tr>
+              <tr><td>waste</td><td>decimal</td><td>Non-recycled waste (tonnes)</td></tr>
+              <tr><td>recycling</td><td>decimal</td><td>Recycled portion (tonnes)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 15. Comparison Chart (Drill-Down) -->
+    <section id="comparison-chart">
+      <h2>15. Comparison Chart (Drill-Down)</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/comparison-chart/<span class="param">{chartCode}</span>/<span class="param">{dataPeriod}</span></span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns month-by-month <strong>current year vs previous year</strong> data for a specific metric, used for the drill-down chart triggered when the user clicks the arrow on comparison summary cards. Supports up to 2 years of history (<code>Y2</code>).</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+              <tr><td>chartCode</td><td>string</td><td>Chart type &mdash; see codes below</td></tr>
+              <tr><td>dataPeriod</td><td>string</td><td>Time period &mdash; see <a href="#data-period-type">DataPeriodType</a>. Defaults to <code>Y</code></td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Chart Codes</div>
+          <table>
+            <thead><tr><th>Code</th><th>Metric</th><th>Unit</th></tr></thead>
+            <tbody>
+              <tr><td>TEC</td><td>Electricity Consumption</td><td>kWh</td></tr>
+              <tr><td>TGC</td><td>Natural Gas Consumption</td><td>MJ</td></tr>
+              <tr><td>TWC</td><td>Water Consumption</td><td>kL</td></tr>
+              <tr><td>TGHG</td><td>GHG Emission</td><td>tCO&#x2082;e</td></tr>
+              <tr><td>TWRC</td><td>Waste Recycling (total waste)</td><td>tonnes</td></tr>
+              <tr><td>TNBR</td><td>NABERS Energy Rating</td><td>Stars</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Response &mdash; <code>TenantComparisonChartDto</code></div>
+          <p>Chart metadata is fetched from <code>DV.LineChart</code> by chart code (falls back to hardcoded defaults).</p>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td>int</td><td>Chart ID</td></tr>
+              <tr><td>code</td><td>string</td><td>Chart code</td></tr>
+              <tr><td>icon</td><td>string</td><td>Icon identifier</td></tr>
+              <tr><td>title</td><td>string</td><td>Chart title</td></tr>
+              <tr><td>toolTip</td><td>string?</td><td>Tooltip text</td></tr>
+              <tr><td>colors</td><td>string</td><td>Chart color(s)</td></tr>
+              <tr><td>xUnit</td><td>string</td><td>X-axis unit (default: <code>Month</code>)</td></tr>
+              <tr><td>yUnit</td><td>string</td><td>Y-axis unit</td></tr>
+              <tr><td>data</td><td>ComparisonChartDataPointDto[]</td><td>Monthly comparison data points</td></tr>
+            </tbody>
+          </table>
+
+          <div class="nested-label">ComparisonChartDataPointDto</div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>label</td><td>string</td><td>Short month label (e.g. <code>Feb</code>)</td></tr>
+              <tr><td>previousYear</td><td>int</td><td>Calendar year of the previous-year bar (e.g. <code>2024</code>)</td></tr>
+              <tr><td>previousValue</td><td>decimal</td><td>Metric value for the same month in the previous year</td></tr>
+              <tr><td>currentYear</td><td>int</td><td>Calendar year of the current bar (e.g. <code>2025</code>)</td></tr>
+              <tr><td>currentValue</td><td>decimal</td><td>Metric value for this month</td></tr>
+              <tr><td>variancePercentage</td><td>decimal</td><td>(currentValue &minus; previousValue) / previousValue &times; 100 (0 when previousValue = 0)</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Example Response (partial)</div>
+          <pre><span class="bracket">{</span>
+  <span class="key">"data"</span>: <span class="bracket">{</span>
+    <span class="key">"code"</span>: <span class="val-str">"TEC"</span>,
+    <span class="key">"title"</span>: <span class="val-str">"Electricity Consumption"</span>,
+    <span class="key">"yUnit"</span>: <span class="val-str">"kWh"</span>,
+    <span class="key">"data"</span>: <span class="bracket">[</span>
+      <span class="bracket">{</span> <span class="key">"label"</span>: <span class="val-str">"Feb"</span>, <span class="key">"previousYear"</span>: <span class="val-num">2024</span>, <span class="key">"previousValue"</span>: <span class="val-num">12500.00</span>, <span class="key">"currentYear"</span>: <span class="val-num">2025</span>, <span class="key">"currentValue"</span>: <span class="val-num">13200.50</span>, <span class="key">"variancePercentage"</span>: <span class="val-num">5.60</span> <span class="bracket">}</span>,
+      <span class="bracket">{</span> <span class="key">"label"</span>: <span class="val-str">"Mar"</span>, <span class="key">"previousYear"</span>: <span class="val-num">2024</span>, <span class="key">"previousValue"</span>: <span class="val-num">11800.00</span>, <span class="key">"currentYear"</span>: <span class="val-num">2025</span>, <span class="key">"currentValue"</span>: <span class="val-num">11200.00</span>, <span class="key">"variancePercentage"</span>: <span class="val-num">-5.08</span> <span class="bracket">}</span>
+    <span class="bracket">]</span>
+  <span class="bracket">}</span>
+<span class="bracket">}</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 16. NABERS Rating Chart -->
+    <section id="nabers-rating-chart">
+      <h2>16. NABERS Rating Chart</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/nabers-rating-chart</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns a 24-month rolling NABERS energy rating trend for a tenant. Data is sourced from <code>BMS.TenantConsumption.NabersEnergyRating</code>.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Response &mdash; <code>TenantConsumptionChartDto</code></div>
+          <p>Same structure as Consumption Charts (section 13). Chart metadata is fetched from <code>DV.LineChart</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 17. GHG Emission Chart -->
+    <section id="ghg-emission-chart">
+      <h2>17. GHG Emission Chart</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/ghg-emission-chart</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns a 24-month rolling GHG emission trend (tCO&#x2082;e) for a tenant. Data is sourced from <code>BMS.TenantConsumption.GhgEmissions</code>.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Response &mdash; <code>TenantConsumptionChartDto</code></div>
+          <p>Same structure as Consumption Charts (section 13).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 18. Monthly Comparison Chart -->
+    <section id="monthly-comparison-chart">
+      <h2>18. Monthly Comparison Chart</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/monthly-comparison/<span class="param">{chartCode}</span></span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns a 24-month rolling monthly comparison (current year vs previous year) for one of four metrics, parameterised by <code>chartCode</code>.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+              <tr><td>chartCode</td><td>string</td><td>Metric selector &mdash; see codes below</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Chart Codes</div>
+          <table>
+            <thead><tr><th>Code</th><th>Metric</th><th>Source Column</th><th>Unit</th></tr></thead>
+            <tbody>
+              <tr><td>NEBBY</td><td>NABERS Energy Rating</td><td>NabersEnergyRating</td><td>Stars</td></tr>
+              <tr><td>GHGEY</td><td>GHG Emissions</td><td>GhgEmissions</td><td>tCO&#x2082;e</td></tr>
+              <tr><td>TECY</td><td>Electricity Consumption</td><td>ElectricityConsumption</td><td>kWh</td></tr>
+              <tr><td>WRCY</td><td>Waste Recycling Rate</td><td>WasteRecyclingRate</td><td>%</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Response &mdash; <code>TenantMonthlyComparisonChartDto</code></div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>data</td><td>MonthlyComparisonDataPointDto[]</td><td>Monthly comparison data points (up to 24)</td></tr>
+              <tr><td>unit</td><td>string</td><td>Unit of measurement</td></tr>
+            </tbody>
+          </table>
+
+          <div class="nested-label">MonthlyComparisonDataPointDto</div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>month</td><td>string</td><td>Month label (e.g. <code>Jan 2025</code>)</td></tr>
+              <tr><td>previousYear</td><td>decimal</td><td>Value for the same month in the previous year</td></tr>
+              <tr><td>currentYear</td><td>decimal</td><td>Value for this month</td></tr>
+              <tr><td>variancePercentage</td><td>decimal</td><td>(currentYear &minus; previousYear) / previousYear &times; 100</td></tr>
+              <tr><td>isEstimated</td><td>bool</td><td>Whether the current value is estimated</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 19. Core Hours Distribution -->
+    <section id="core-hours-distribution">
+      <h2>19. Core Hours Distribution</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/core-hours-distribution</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns core hours (rated hours per week) distribution for the current NABERS year, current vs previous year per month. Data sourced from <code>BMS.TenantRatedArea.RatedHoursPerWeek</code>.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Response &mdash; <code>ComfortHoursChartDto</code></div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>data</td><td>ComfortHoursDataPointDto[]</td><td>12 monthly data points</td></tr>
+              <tr><td>unit</td><td>string</td><td>Unit (e.g. <code>h/week</code>)</td></tr>
+              <tr><td>metadata</td><td>ComfortHoursMetadataDto</td><td>Chart metadata</td></tr>
+            </tbody>
+          </table>
+
+          <div class="nested-label">ComfortHoursDataPointDto</div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>label</td><td>string</td><td>Month label (e.g. <code>Mar 2025</code>)</td></tr>
+              <tr><td>month</td><td>int</td><td>NABERS sort order (Mar=1 &hellip; Feb=12)</td></tr>
+              <tr><td>previousValue</td><td>decimal</td><td>Previous year value</td></tr>
+              <tr><td>currentValue</td><td>decimal</td><td>Current year value</td></tr>
+              <tr><td>variance</td><td>decimal?</td><td>Variance %</td></tr>
+            </tbody>
+          </table>
+
+          <div class="nested-label">ComfortHoursMetadataDto</div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>metricType</td><td>string</td><td>e.g. <code>CoreHours</code></td></tr>
+              <tr><td>areaType</td><td>string</td><td>e.g. <code>Base Building</code></td></tr>
+              <tr><td>periodType</td><td>string</td><td><code>M</code></td></tr>
+              <tr><td>currentPeriodLabel</td><td>string</td><td>e.g. <code>Mar 2025 - Feb 2026</code></td></tr>
+              <tr><td>previousPeriodLabel</td><td>string</td><td>e.g. <code>Mar 2024 - Feb 2025</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 20. Core Hours Rolling -->
+    <section id="core-hours-rolling">
+      <h2>20. Core Hours Rolling</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/core-hours-rolling</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns rolling 12-month accumulated core hours per month for the current NABERS year. Each data point is the sum of the preceding 12 months of <code>RatedHoursPerWeek</code>.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+            </tbody>
+          </table>
+
+          <div class="info-box">Response uses the same <code>ComfortHoursChartDto</code> structure as Core Hours Distribution above. Labels include year (e.g. <code>Mar 2025</code>).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 21. After Hours Distribution -->
+    <section id="after-hours-distribution">
+      <h2>21. After Hours Distribution</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/after-hours-distribution</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns after-hours distribution for the current NABERS year, current vs previous year per month. Data sourced from <code>BMS.TenantAfterHours.AfterHours</code>. Unit: <code>h</code>.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+            </tbody>
+          </table>
+
+          <div class="info-box">Response uses the same <code>ComfortHoursChartDto</code> structure as Core Hours Distribution. Unit is <code>h</code>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 22. After Hours Rolling -->
+    <section id="after-hours-rolling">
+      <h2>22. After Hours Rolling</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/after-hours-rolling</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns rolling 12-month accumulated after hours per month for the current NABERS year. Each data point is the sum of the preceding 12 months of <code>AfterHours</code>. Unit: <code>h</code>.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+            </tbody>
+          </table>
+
+          <div class="info-box">Response uses the same <code>ComfortHoursChartDto</code> structure as Core Hours Distribution. Unit is <code>h</code>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 23. Electricity Comparison -->
+    <section id="electricity-comparison">
+      <h2>23. Electricity Comparison</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/electricity-comparison/<span class="param">{chartCode}</span></span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns the NABERS year (12 months, March&ndash;February) monthly electricity comparison, current vs previous year. Parameterised by <code>chartCode</code> to select consumption or intensity. NLA is sourced from <code>BMS.TenantRatedArea.RatedArea</code> (most recent record), falling back to <code>BMS.Tenant.AreaM2</code>.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+              <tr><td>chartCode</td><td>string</td><td><code>TEC</code> or <code>TECI</code></td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Chart Codes</div>
+          <table>
+            <thead><tr><th>Code</th><th>Metric</th><th>Unit</th></tr></thead>
+            <tbody>
+              <tr><td>TEC</td><td>Electricity Consumption</td><td>kWh</td></tr>
+              <tr><td>TECI</td><td>Electricity Intensity (consumption / NLA)</td><td>kWh/m&sup2;</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Response &mdash; <code>TenantElectricityComparisonDto</code></div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>comparisonChartData</td><td>ElectricityComparisonDataPointDto[]</td><td>12 monthly data points ordered by NABERS sort order</td></tr>
+            </tbody>
+          </table>
+
+          <div class="nested-label">ElectricityComparisonDataPointDto</div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>endUseName</td><td>string?</td><td>End-use name (null for this endpoint)</td></tr>
+              <tr><td>label</td><td>string</td><td>Full month name (e.g. <code>March</code>)</td></tr>
+              <tr><td>sortOrder</td><td>int</td><td>NABERS sort order (Mar=1 &hellip; Feb=12)</td></tr>
+              <tr><td>previousValue</td><td>decimal</td><td>Previous year value</td></tr>
+              <tr><td>currentValue</td><td>decimal</td><td>Current year value</td></tr>
+              <tr><td>variance</td><td>decimal</td><td>(currentValue &minus; previousValue) / previousValue &times; 100</td></tr>
+              <tr><td>isEstimated</td><td>bool</td><td>Whether the current month value is estimated</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 24. Annual Consumption Distribution -->
+    <section id="annual-consumption">
+      <h2>24. Annual Consumption Distribution</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/engage/annual-consumption/<span class="param">{chartCode}</span></span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns a rolling 12-month accumulated electricity value per month for the current NABERS year. Each data point is the sum of the 12 months ending at that month (for both current and previous year windows). Parameterised by <code>chartCode</code> for consumption vs intensity.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+              <tr><td>chartCode</td><td>string</td><td><code>TEC</code> or <code>TECI</code></td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Chart Codes</div>
+          <table>
+            <thead><tr><th>Code</th><th>Metric</th><th>Unit</th></tr></thead>
+            <tbody>
+              <tr><td>TEC</td><td>Rolling 12-month electricity consumption</td><td>kWh</td></tr>
+              <tr><td>TECI</td><td>Rolling 12-month electricity intensity (consumption / NLA)</td><td>kWh/m&sup2;</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Response &mdash; <code>TenantAnnualConsumptionDistributionDto</code></div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>comparisonChartData</td><td>ComfortHoursDataPointDto[]</td><td>12 monthly data points (NABERS sort order)</td></tr>
+              <tr><td>unit</td><td>string</td><td><code>kWh</code> (TEC) or <code>kWh/m&sup2;</code> (TECI)</td></tr>
+              <tr><td>metadata</td><td>ComfortHoursMetadataDto</td><td>metricType: <code>Consumption</code>, areaType: <code>Base Building</code>, periodType: <code>M</code></td></tr>
+            </tbody>
+          </table>
+
+          <div class="info-box"><code>ComfortHoursDataPointDto</code> fields: <code>label</code> (e.g. <code>Mar 2025</code>), <code>month</code> (NABERS sort order), <code>previousValue</code>, <code>currentValue</code>, <code>variance</code> (%).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- Admin CRUD: Tenant After Hours             -->
+    <!-- ========================================== -->
+
+    <section id="crud-after-hours">
+      <h2>Tenant After Hours &mdash; Admin CRUD</h2>
+      <p>CRUD endpoints for managing tenant after-hours records. Hosted in <code>klarity-live-admin-func</code>.</p>
+      <p>Base route:</p>
+      <pre>/buildings/<span class="val-str">{buildingId}</span>/tenants/<span class="val-str">{tenantId}</span>/after-hours</pre>
+    </section>
+
+    <!-- List After Hours -->
+    <section id="crud-after-hours-list">
+      <h2>List After Hours</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/after-hours</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns all after-hours records for a given tenant.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Response &mdash; <code>TenantAfterHoursDto[]</code></div>
+          <p>Array of <a href="#after-hours-dto"><code>TenantAfterHoursDto</code></a> objects.</p>
+
+          <div class="label">Example Response</div>
+          <pre><span class="bracket">{</span>
+  <span class="key">"statusCode"</span>: <span class="val-num">200</span>,
+  <span class="key">"message"</span>: <span class="val-str">"OK"</span>,
+  <span class="key">"type"</span>: <span class="val-str">"TenantAfterHours"</span>,
+  <span class="key">"data"</span>: <span class="bracket">[</span>
+    <span class="bracket">{</span>
+      <span class="key">"id"</span>: <span class="val-num">1</span>,
+      <span class="key">"tenantId"</span>: <span class="val-num">42</span>,
+      <span class="key">"year"</span>: <span class="val-num">2026</span>,
+      <span class="key">"month"</span>: <span class="val-num">1</span>,
+      <span class="key">"afterHours"</span>: <span class="val-num">12.5</span>
+    <span class="bracket">}</span>
+  <span class="bracket">]</span>,
+  <span class="key">"errors"</span>: <span class="bracket">[]</span>
+<span class="bracket">}</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Create After Hours -->
+    <section id="crud-after-hours-create">
+      <h2>Create After Hours</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-post">POST</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/after-hours</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Creates a new after-hours record. The <code>tenantId</code> from the route overrides any value in the request body.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Request Body &mdash; <code>TenantAfterHoursDto</code></div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>year</td><td>int</td><td>Yes</td><td>Calendar year</td></tr>
+              <tr><td>month</td><td>int</td><td>Yes</td><td>Month (1&ndash;12)</td></tr>
+              <tr><td>afterHours</td><td>decimal</td><td>Yes</td><td>After-hours value</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Example Request</div>
+          <pre><span class="bracket">{</span>
+  <span class="key">"year"</span>: <span class="val-num">2026</span>,
+  <span class="key">"month"</span>: <span class="val-num">2</span>,
+  <span class="key">"afterHours"</span>: <span class="val-num">8.75</span>
+<span class="bracket">}</span></pre>
+
+          <div class="label">Response &mdash; <code>TenantAfterHoursDto</code></div>
+          <p>Returns the created record with its assigned <code>id</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Update After Hours -->
+    <section id="crud-after-hours-update">
+      <h2>Update After Hours</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-put">PUT</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/after-hours/<span class="param">{id}</span></span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Updates an existing after-hours record. Returns <code>404</code> if the record is not found.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+              <tr><td>id</td><td>int</td><td>After Hours record ID</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Request Body &mdash; <code>TenantAfterHoursDto</code></div>
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>year</td><td>int</td><td>Yes</td><td>Calendar year</td></tr>
+              <tr><td>month</td><td>int</td><td>Yes</td><td>Month (1&ndash;12)</td></tr>
+              <tr><td>afterHours</td><td>decimal</td><td>Yes</td><td>After-hours value</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Example Request</div>
+          <pre><span class="bracket">{</span>
+  <span class="key">"year"</span>: <span class="val-num">2026</span>,
+  <span class="key">"month"</span>: <span class="val-num">2</span>,
+  <span class="key">"afterHours"</span>: <span class="val-num">10.25</span>
+<span class="bracket">}</span></pre>
+
+          <div class="label">Response &mdash; <code>TenantAfterHoursDto</code></div>
+          <p>Returns the updated record.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Delete After Hours -->
+    <section id="crud-after-hours-delete">
+      <h2>Delete After Hours</h2>
+      <div class="endpoint">
+        <div class="endpoint-header">
+          <span class="method method-delete">DELETE</span>
+          <span class="endpoint-route">/buildings/<span class="param">{buildingId}</span>/tenants/<span class="param">{tenantId}</span>/after-hours/<span class="param">{id}</span></span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Permanently deletes an after-hours record (hard delete). Returns <code>404</code> if the record is not found.</p>
+
+          <div class="label">Path Parameters</div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>buildingId</td><td>int</td><td>Building ID</td></tr>
+              <tr><td>tenantId</td><td>int</td><td>Tenant ID</td></tr>
+              <tr><td>id</td><td>int</td><td>After Hours record ID</td></tr>
+            </tbody>
+          </table>
+
+          <div class="label">Response</div>
+          <pre><span class="bracket">{</span>
+  <span class="key">"statusCode"</span>: <span class="val-num">200</span>,
+  <span class="key">"message"</span>: <span class="val-str">"Deleted"</span>,
+  <span class="key">"type"</span>: <span class="val-str">"TenantAfterHours"</span>,
+  <span class="key">"data"</span>: <span class="val-str">"Deleted"</span>,
+  <span class="key">"errors"</span>: <span class="bracket">[]</span>
+<span class="bracket">}</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TenantAfterHoursDto Reference -->
+    <section id="after-hours-dto">
+      <h2>TenantAfterHoursDto</h2>
+      <p>Shared DTO used across all Tenant After Hours CRUD endpoints.</p>
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>id</td><td>int</td><td>Record ID (auto-generated on create)</td></tr>
+          <tr><td>tenantId</td><td>int</td><td>Tenant ID (set from route parameter)</td></tr>
+          <tr><td>year</td><td>int</td><td>Calendar year</td></tr>
+          <tr><td>month</td><td>int</td><td>Month (1&ndash;12)</td></tr>
+          <tr><td>afterHours</td><td>decimal</td><td>After-hours value</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- DataPeriodType -->
+    <section id="data-period-type">
+      <h2>DataPeriodType Enum</h2>
+      <p>Used by Consumption History, Emission Trend, and Waste &amp; Recycling endpoints as a path parameter.</p>
+      <table>
+        <thead><tr><th>Value</th><th>Int</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>M</td><td>1</td><td>Monthly</td></tr>
+          <tr><td>M3</td><td>2</td><td>3 months</td></tr>
+          <tr><td>M6</td><td>3</td><td>6 months</td></tr>
+          <tr><td>Y</td><td>4</td><td>1 year (default)</td></tr>
+          <tr><td>Y2</td><td>5</td><td>2 years</td></tr>
+          <tr><td>S</td><td>6</td><td>Season</td></tr>
+          <tr><td>A</td><td>7</td><td>All time</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Architecture -->
+    <section id="architecture">
+      <h2>Architecture</h2>
+      <p>All endpoints use the <strong>CQRS pattern</strong> via MediatR. Query handlers execute SQL stored procedures via Dapper and cache results with <code>ICachingService</code> (1&ndash;2 hour TTL).</p>
+
+      <div class="arch-flow">
+        <span class="arch-step">HTTP Request</span>
+        <span class="arch-arrow">&rarr;</span>
+        <span class="arch-step">EngageLiveFunctions</span>
+        <span class="arch-arrow">&rarr;</span>
+        <span class="arch-step">IMediator.Send(Query)</span>
+        <span class="arch-arrow">&rarr;</span>
+        <span class="arch-step">QueryHandler</span>
+        <span class="arch-arrow">&rarr;</span>
+        <span class="arch-step">SQL (Dapper)</span>
+        <span class="arch-arrow">&rarr;</span>
+        <span class="arch-step">DTO</span>
+      </div>
+
+      <div class="label">Stored Procedure Mapping</div>
+      <table>
+        <thead><tr><th>Endpoint</th><th>Stored Procedure</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td style="white-space:normal;color:var(--text)">Performance Highlights</td><td>[BMS].[usp_GetTenantPerformanceHighlights]</td><td></td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">Tenant Ranking</td><td>[BMS].[usp_GetTenantRanking]</td><td></td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">Monthly Performance</td><td>[BMS].[usp_GetTenantMonthlyPerformance]</td><td></td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">Energy Breakdown</td><td>[BMS].[usp_GetTenantEnergyBreakdown]</td><td></td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">Emissions Breakdown</td><td>[BMS].[usp_GetTenantEmissionsBreakdown]</td><td></td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">Core Hours</td><td>[BMS].[usp_GetTenantCoreAfterHours]</td><td>@HoursType = "Core"</td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">After Hours</td><td>[BMS].[usp_GetTenantCoreAfterHours]</td><td>@HoursType = "After"</td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">Consumption History</td><td>[BMS].[usp_GetTenantConsumptionHistory]</td><td></td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">Emission Trend</td><td>[BMS].[usp_GetTenantEmissionTrend]</td><td></td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">Waste &amp; Recycling</td><td>[BMS].[usp_GetTenantWasteRecycling]</td><td></td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">Workstations</td><td style="color:var(--text-muted);font-style:italic">Direct query on [BMS].[Tenant]</td><td>Calculates from NLA</td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">Energy Performance</td><td>[BMS].[usp_GetTenantEnergyPerformance]</td><td></td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">Consumption Charts (TEC/TGC/TWC)</td><td>[BMS].[usp_GetTenantConsumptionChart]</td><td></td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">Waste &amp; Recycling Chart</td><td>[BMS].[usp_GetTenantWasteRecycling]</td><td>Shared SP</td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">Comparison Chart (Drill-Down)</td><td>[BMS].[usp_GetTenantComparisonChart]</td><td></td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">NABERS Rating Chart</td><td>[BMS].[usp_GetTenantNabersRatingChart]</td><td></td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">GHG Emission Chart</td><td>[BMS].[usp_GetTenantGhgEmissionChart]</td><td></td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">Monthly Comparison Chart</td><td>[BMS].[usp_GetTenantMonthlyComparisonChart]</td><td>ChartCode: NEBBY / GHGEY / TECY / WRCY</td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">Core Hours Distribution</td><td>[BMS].[usp_GetTenantCoreHoursDistribution]</td><td></td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">Core Hours Rolling</td><td>[BMS].[usp_GetTenantCoreHoursRolling]</td><td></td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">After Hours Distribution</td><td>[BMS].[usp_GetTenantAfterHoursDistribution]</td><td></td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">After Hours Rolling</td><td>[BMS].[usp_GetTenantAfterHoursRolling]</td><td></td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">Electricity Comparison</td><td>[BMS].[usp_GetTenantElectricityComparison]</td><td>ChartCode: TEC / TECI</td></tr>
+          <tr><td style="white-space:normal;color:var(--text)">Annual Consumption Distribution</td><td>[BMS].[usp_GetTenantAnnualConsumptionDistribution]</td><td>ChartCode: TEC / TECI</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+  </div>
+
+  <!-- Sidebar active link highlighting -->
+  <script>
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.sidebar nav a');
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navLinks.forEach(link => link.classList.remove('active'));
+          const active = document.querySelector(`.sidebar nav a[href="#${entry.target.id}"]`);
+          if (active) active.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+
+    sections.forEach(section => observer.observe(section));
+  </script>
+
+</body>
+</html>
